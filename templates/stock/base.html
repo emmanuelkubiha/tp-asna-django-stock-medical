@@ -137,7 +137,8 @@
         <div style="color:#64748b;font-size:.7rem;">Connecté</div>
       </div>
     </div>
-    <a href="{% url 'deconnexion' %}" class="btn btn-sm btn-outline-danger w-100">
+    <a href="{% url 'deconnexion' %}" class="btn btn-sm btn-outline-danger w-100"
+       onclick="return confirm('Voulez-vous vraiment vous déconnecter ?');">
       <i class="bi bi-box-arrow-right"></i> Déconnexion
     </a>
   </div>
