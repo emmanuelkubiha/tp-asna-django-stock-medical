@@ -1,0 +1,46 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Produits{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>📦 Liste des produits</h2>
+    <a href="{% url 'ajouter_produit' %}" class="btn btn-success">+ Ajouter</a>
+  </div>
+
+  {% if produits %}
+  <table>
+    <tr>
+      <th>Nom</th>
+      <th>Stock</th>
+      <th>Seuil alerte</th>
+      <th>Péremption</th>
+      <th>Action</th>
+    </tr>
+    {% for p in produits %}
+    <tr>
+      <td>{{ p.nom }}</td>
+      <td>
+        {% if p.quantite_stock <= p.seuil_alerte %}
+          <span class="badge-alerte">{{ p.quantite_stock }} ⚠️</span>
+        {% else %}
+          {{ p.quantite_stock }}
+        {% endif %}
+      </td>
+      <td>{{ p.seuil_alerte }}</td>
+      <td>{{ p.date_peremption|date:"d/m/Y"|default:"-" }}</td>
+      <td>
+        <form method="post" action="{% url 'supprimer_produit' p.pk %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger" onclick="return confirm('Supprimer ce produit ?')">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Aucun produit. <a href="{% url 'ajouter_produit' %}">Ajouter le premier</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

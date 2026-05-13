@@ -1,0 +1,18 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+  <!-- Formulaire de connexion Django (utilise la table auth_user en base) -->
+  <h1>Connexion utilisateur</h1>
+
+  {% if form.errors %}
+    <p style="color: red;">Nom d'utilisateur ou mot de passe incorrect.</p>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Se connecter</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Stock Pharmacie{% endblock %}</title>
+</head>
+<body>
+  <!-- Barre simple pour naviguer -->
+  <nav>
+    <a href="{% url 'accueil' %}">Accueil</a> |
+    {% if user.is_authenticated %}
+      <a href="{% url 'tableau_bord' %}">Tableau de bord</a> |
+      <a href="{% url 'deconnexion' %}">Déconnexion</a>
+    {% else %}
+      <a href="{% url 'connexion' %}">Connexion</a>
+    {% endif %}
+  </nav>
+
+  <hr>
+
+  <!-- Zone principale qui sera remplacée par chaque page -->
+  {% block content %}{% endblock %}
+</body>
+</html>

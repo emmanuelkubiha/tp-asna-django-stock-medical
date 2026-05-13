@@ -1,0 +1,28 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Mouvements de stock{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>🔄 Mouvements de stock</h2>
+    <a href="{% url 'ajouter_mouvement' %}" class="btn btn-success">+ Nouveau mouvement</a>
+  </div>
+
+  {% if mouvements %}
+  <table>
+    <tr><th>Produit</th><th>Type</th><th>Quantité</th><th>Date</th></tr>
+    {% for m in mouvements %}
+    <tr>
+      <td>{{ m.produit.nom }}</td>
+      <td><span class="badge-{{ m.type_mouvement }}">{{ m.get_type_mouvement_display }}</span></td>
+      <td>{{ m.quantite }}</td>
+      <td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Aucun mouvement. <a href="{% url 'ajouter_mouvement' %}">Enregistrer le premier</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

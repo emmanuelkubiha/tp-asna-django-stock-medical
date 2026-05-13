@@ -1,0 +1,15 @@
+{% extends 'stock/base.html' %}
+
+{% block title %}Ajouter un produit{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:500px;">
+  <h2>➕ Ajouter un produit</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primaire">Enregistrer</button>
+    <a href="{% url 'liste_produits' %}" class="btn" style="background:#ccc; margin-left:8px;">Annuler</a>
+  </form>
+</div>
+{% endblock %}
