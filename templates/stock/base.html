@@ -3,23 +3,184 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Stock Pharmacie{% endblock %}</title>
+  <title>{% block title %}Stock Pharmacie{% endblock %} — Hôpital</title>
+
+  <!-- Bootstrap 5 CSS (CDN - pas besoin d'installer quoi que ce soit) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Palette couleurs ── */
+    :root {
+      --primary:   #0d6efd;
+      --sidebar-bg:#0f172a;
+      --sidebar-w: 250px;
+    }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      position: fixed;
+      top: 0; left: 0;
+      display: flex; flex-direction: column;
+      z-index: 100;
+      transition: width .3s;
+    }
+    #sidebar .brand {
+      padding: 1.5rem 1.25rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    #sidebar .brand h5 { color: #fff; font-weight: 700; margin: 0; font-size: 1rem; }
+    #sidebar .brand small { color: #94a3b8; font-size: .73rem; }
+    #sidebar .nav-link {
+      color: #94a3b8;
+      padding: .65rem 1.25rem;
+      border-radius: 8px;
+      margin: 2px 10px;
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .875rem;
+      transition: background .2s, color .2s;
+    }
+    #sidebar .nav-link:hover,
+    #sidebar .nav-link.active { background: rgba(255,255,255,.1); color: #fff; }
+    #sidebar .nav-link i { font-size: 1.1rem; width: 20px; text-align: center; }
+    #sidebar .sidebar-footer {
+      margin-top: auto;
+      padding: 1rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    /* ── Contenu principal ── */
+    #main-content {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    #topbar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: .75rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    #topbar .page-title { font-weight: 600; font-size: 1rem; margin: 0; color: #1e293b; }
+    .content-area { padding: 1.75rem; flex: 1; }
+
+    /* ── Cards ── */
+    .card { border: none; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+    .card-header { background: transparent; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
+
+    /* ── Stat cards ── */
+    .stat-card { border-radius: 14px; padding: 1.25rem 1.5rem; color: #fff; position: relative; overflow: hidden; }
+    .stat-card .stat-icon { font-size: 2.5rem; opacity: .25; position: absolute; right: 1rem; bottom: .5rem; }
+    .stat-card .stat-value { font-size: 2rem; font-weight: 700; }
+    .stat-card .stat-label { font-size: .8rem; opacity: .85; }
+
+    /* ── Table ── */
+    .table th { font-weight: 600; font-size: .8rem; text-transform: uppercase;
+                letter-spacing: .05em; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+    .table td { vertical-align: middle; font-size: .875rem; }
+
+    /* ── Badges personnalisés ── */
+    .badge-entree  { background: #dcfce7; color: #166534; }
+    .badge-sortie  { background: #fee2e2; color: #991b1b; }
+    .badge-alerte  { background: #fef9c3; color: #854d0e; }
+
+    /* ── Boutons ── */
+    .btn { border-radius: 8px; font-size: .875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+
+    /* ── Alertes flash ── */
+    .toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
+  </style>
 </head>
 <body>
-  <!-- Barre simple pour naviguer -->
-  <nav>
-    <a href="{% url 'accueil' %}">Accueil</a> |
-    {% if user.is_authenticated %}
-      <a href="{% url 'tableau_bord' %}">Tableau de bord</a> |
-      <a href="{% url 'deconnexion' %}">Déconnexion</a>
-    {% else %}
-      <a href="{% url 'connexion' %}">Connexion</a>
+
+{% if request.session.utilisateur_login %}
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<nav id="sidebar">
+  <div class="brand">
+    <h5><i class="bi bi-hospital-fill text-primary"></i> PharmaStock</h5>
+    <small>Pharmacie Hôpital</small>
+  </div>
+  <ul class="nav flex-column mt-2">
+    <li class="nav-item">
+      <a href="{% url 'tableau_bord' %}" class="nav-link {% if request.resolver_match.url_name == 'tableau_bord' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Tableau de bord
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'liste_produits' %}" class="nav-link {% if 'produit' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-capsule"></i> Produits
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{% url 'liste_mouvements' %}" class="nav-link {% if 'mouvement' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i> Mouvements
+      </a>
+    </li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white"
+           style="width:32px;height:32px;font-size:.8rem;font-weight:700;">
+        {{ request.session.utilisateur_login|first|upper }}
+      </div>
+      <div>
+        <div style="color:#fff;font-size:.8rem;font-weight:600;">{{ request.session.utilisateur_login }}</div>
+        <div style="color:#64748b;font-size:.7rem;">Connecté</div>
+      </div>
+    </div>
+    <a href="{% url 'deconnexion' %}" class="btn btn-sm btn-outline-danger w-100">
+      <i class="bi bi-box-arrow-right"></i> Déconnexion
+    </a>
+  </div>
+</nav>
+{% endif %}
+
+<!-- ═══════════════ CONTENU PRINCIPAL (toujours présent) ═══════════════ -->
+<div id="main-content" {% if not request.session.utilisateur_login %}style="margin-left:0;"{% endif %}>
+
+  {% if request.session.utilisateur_login %}
+  <div id="topbar">
+    <p class="page-title">{% block page_title %}{% endblock %}</p>
+    <span class="text-muted" style="font-size:.8rem;"><i class="bi bi-calendar3"></i> {% now "d F Y" %}</span>
+  </div>
+  {% endif %}
+
+  <div class="content-area" {% if not request.session.utilisateur_login %}style="padding:0;"{% endif %}>
+    <!-- Messages flash -->
+    {% if messages %}
+      <div class="toast-container">
+        {% for msg in messages %}
+          <div class="toast align-items-center text-white border-0 show
+            {% if msg.tags == 'error' %}bg-danger{% elif msg.tags == 'success' %}bg-success{% else %}bg-primary{% endif %}"
+            role="alert" data-bs-autohide="true" data-bs-delay="4000">
+            <div class="d-flex">
+              <div class="toast-body">{{ msg }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
     {% endif %}
-  </nav>
 
-  <hr>
+    <!-- ══ BLOC UNIQUE remplacé par chaque page ══ -->
+    {% block content %}{% endblock %}
+  </div>
+</div>
 
-  <!-- Zone principale qui sera remplacée par chaque page -->
-  {% block content %}{% endblock %}
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Initialiser tous les toasts Bootstrap
+  document.querySelectorAll('.toast').forEach(el => new bootstrap.Toast(el).show());
+</script>
 </body>
 </html>

@@ -1,28 +1,57 @@
 {% extends 'stock/base.html' %}
-
-{% block title %}Mouvements de stock{% endblock %}
+{% block title %}Mouvements{% endblock %}
+{% block page_title %}<i class="bi bi-arrow-left-right me-2 text-primary"></i>Mouvements de stock{% endblock %}
 
 {% block content %}
 <div class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h2>🔄 Mouvements de stock</h2>
-    <a href="{% url 'ajouter_mouvement' %}" class="btn btn-success">+ Nouveau mouvement</a>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Historique des entrées et sorties</span>
+    <a href="{% url 'ajouter_mouvement' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Nouveau mouvement
+    </a>
   </div>
-
-  {% if mouvements %}
-  <table>
-    <tr><th>Produit</th><th>Type</th><th>Quantité</th><th>Date</th></tr>
-    {% for m in mouvements %}
-    <tr>
-      <td>{{ m.produit.nom }}</td>
-      <td><span class="badge-{{ m.type_mouvement }}">{{ m.get_type_mouvement_display }}</span></td>
-      <td>{{ m.quantite }}</td>
-      <td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <p>Aucun mouvement. <a href="{% url 'ajouter_mouvement' %}">Enregistrer le premier</a>.</p>
-  {% endif %}
+  <div class="card-body p-0">
+    {% if mouvements %}
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Produit</th>
+          <th>Type</th>
+          <th>Quantité</th>
+          <th>Date &amp; heure</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in mouvements %}
+        <tr>
+          <td class="text-muted" style="font-size:.8rem;">{{ forloop.counter }}</td>
+          <td class="fw-medium">{{ m.produit.nom }}</td>
+          <td>
+            {% if m.type_mouvement == 'entree' %}
+              <span class="badge badge-entree rounded-pill px-2">
+                <i class="bi bi-arrow-down-circle me-1"></i>Entrée
+              </span>
+            {% else %}
+              <span class="badge badge-sortie rounded-pill px-2">
+                <i class="bi bi-arrow-up-circle me-1"></i>Sortie
+              </span>
+            {% endif %}
+          </td>
+          <td><strong>{{ m.quantite }}</strong></td>
+          <td class="text-muted" style="font-size:.82rem;">{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
+          <td class="text-muted" style="font-size:.82rem;">{{ m.observation|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-inbox" style="font-size:2.5rem;"></i>
+      <p class="mt-2">Aucun mouvement. <a href="{% url 'ajouter_mouvement' %}">Enregistrer le premier</a>.</p>
+    </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

@@ -82,7 +82,6 @@ def deconnexion(request):
 @connexion_requise
 def tableau_bord(request):
     produits = Produit.objects.all()
-    alertes = produits.filter(quantite_stock__lte=models_seuil())
     # Produits dont le stock est inférieur ou égal au seuil d'alerte
     alertes = [p for p in produits if p.quantite_stock <= p.seuil_alerte]
     derniers_mouvements = MouvementStock.objects.select_related('produit').order_by('-date_mouvement')[:10]
@@ -96,9 +95,7 @@ def tableau_bord(request):
     return render(request, 'stock/tableau_bord.html', context)
 
 
-def models_seuil():
-    """Utilitaire interne - non utilisé directement."""
-    pass
+# Fonction orpheline supprimée (elle causait l'erreur ci-dessus)
 
 
 # -----------------------------------------------
@@ -108,6 +105,21 @@ def models_seuil():
 def liste_produits(request):
     produits = Produit.objects.all().order_by('nom')
     return render(request, 'stock/produits/liste.html', {'produits': produits})
+
+
+@connexion_requise
+def modifier_produit(request, pk):
+    """Modifier un produit existant (pré-remplit le formulaire avec les données actuelles)."""
+    produit = get_object_or_404(Produit, pk=pk)
+    if request.method == 'POST':
+        form = ProduitForm(request.POST, instance=produit)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Produit « {produit.nom} » mis à jour avec succès.')
+            return redirect('liste_produits')
+    else:
+        form = ProduitForm(instance=produit)
+    return render(request, 'stock/produits/modifier.html', {'form': form, 'produit': produit})
 
 
 # -----------------------------------------------

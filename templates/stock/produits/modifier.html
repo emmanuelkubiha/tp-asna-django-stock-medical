@@ -1,0 +1,43 @@
+{% extends 'stock/base.html' %}
+{% block title %}Modifier {{ produit.nom }}{% endblock %}
+{% block page_title %}<i class="bi bi-pencil-square me-2 text-primary"></i>Modifier un produit{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+
+    <div class="alert alert-info d-flex gap-2 mb-4 py-2">
+      <i class="bi bi-info-circle-fill mt-1"></i>
+      <span>Modification de : <strong>{{ produit.nom }}</strong></span>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Informations du produit</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger" style="font-size:.8rem;">{{ field.errors|join:' ' }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Enregistrer les modifications
+            </button>
+            <a href="{% url 'liste_produits' %}" class="btn btn-light">
+              <i class="bi bi-x-lg me-1"></i>Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

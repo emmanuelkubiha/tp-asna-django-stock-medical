@@ -33,6 +33,7 @@ urlpatterns = [
     # Produits
     path('produits/', views.liste_produits, name='liste_produits'),
     path('produits/ajouter/', views.ajouter_produit, name='ajouter_produit'),
+    path('produits/<int:pk>/modifier/', views.modifier_produit, name='modifier_produit'),
     path('produits/<int:pk>/supprimer/', views.supprimer_produit, name='supprimer_produit'),
 
     # Mouvements de stock

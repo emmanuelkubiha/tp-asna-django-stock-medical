@@ -1,16 +1,46 @@
 {% extends 'stock/base.html' %}
-
 {% block title %}Nouveau mouvement{% endblock %}
+{% block page_title %}<i class="bi bi-plus-circle me-2 text-primary"></i>Nouveau mouvement{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width:500px;">
-  <h2>🔄 Enregistrer un mouvement</h2>
-  <p style="color:#666;">Une <strong>entrée</strong> augmente le stock. Une <strong>sortie</strong> diminue le stock.</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primaire">Enregistrer</button>
-    <a href="{% url 'liste_mouvements' %}" class="btn" style="background:#ccc; margin-left:8px;">Annuler</a>
-  </form>
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+
+    <!-- Explication pédagogique -->
+    <div class="alert alert-info d-flex gap-2 mb-4" role="alert">
+      <i class="bi bi-info-circle-fill mt-1"></i>
+      <div>
+        Une <strong>entrée</strong> augmente le stock (livraison, approvisionnement).<br>
+        Une <strong>sortie</strong> diminue le stock (dispensation, utilisation).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Informations du mouvement</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-medium">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger" style="font-size:.8rem;">{{ field.errors|join:' ' }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg me-1"></i>Enregistrer
+            </button>
+            <a href="{% url 'liste_mouvements' %}" class="btn btn-light">
+              <i class="bi bi-x-lg me-1"></i>Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

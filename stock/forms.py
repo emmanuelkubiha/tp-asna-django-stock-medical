@@ -21,11 +21,11 @@ class ConnexionForm(forms.Form):
     login = forms.CharField(
         label='Login',
         max_length=100,
-        widget=forms.TextInput(attrs={'placeholder': 'Votre login'})
+        widget=forms.TextInput(attrs={'placeholder': 'Votre login', 'class': 'form-control border-start-0 ps-0'})
     )
     mot_de_passe = forms.CharField(
         label='Mot de passe',
-        widget=forms.PasswordInput(attrs={'placeholder': 'Votre mot de passe'})
+        widget=forms.PasswordInput(attrs={'placeholder': '••••••••', 'class': 'form-control border-start-0 ps-0'})
     )
 
     def hash_mdp(self, mdp_clair):
@@ -47,17 +47,22 @@ class ProduitForm(forms.ModelForm):
             'date_peremption': 'Date de péremption (optionnel)',
         }
         widgets = {
-            'date_peremption': forms.DateInput(attrs={'type': 'date'}),
+            'nom':            forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Paracétamol 500mg'}),
+            'quantite_stock': forms.NumberInput(attrs={'class': 'form-control'}),
+            'seuil_alerte':   forms.NumberInput(attrs={'class': 'form-control'}),
+            'date_peremption':forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }
 
 
-# -----------------------------------------------
-# Formulaire de mouvement de stock (entrée/sortie)
-# -----------------------------------------------
 class MouvementForm(forms.ModelForm):
     class Meta:
         model = MouvementStock
         fields = ['produit', 'type_mouvement', 'quantite']
+        widgets = {
+            'produit':        forms.Select(attrs={'class': 'form-select'}),
+            'type_mouvement': forms.Select(attrs={'class': 'form-select'}),
+            'quantite':       forms.NumberInput(attrs={'class': 'form-control'}),
+        }
         labels = {
             'produit': 'Produit',
             'type_mouvement': "Type d'opération",
